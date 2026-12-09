@@ -1,0 +1,4112 @@
+{
+  "info": {
+    "name": "Suite API Toolshop",
+    "description": "# Suite de pruebas de API – Toolshop\n\nAPI: Toolshop (https://api.practicesoftwaretesting.com) · versión del contrato: 5.0.0 (formato OAS 3.2).\n\n## Cómo usarla\n1. Importa la colección y el entorno `Toolshop` y actívalo.\n2. En el entorno llena `userEmail`, `userPass`, `adminEmail` y `adminPass` (tipo *secret*). Nunca los subas al repositorio.\n3. Corre la colección completa con Run collection. Los tokens duran 5 minutos: el login de cada carpeta los renueva.\n4. Al final abre `06 Reporte` → Visualization para ver el reporte.\n\n## Carpetas\n01 Flujos por API · 02 Roles · 03 Flujo encadenado · 04 Esquema · 05 Mocks · 06 Reporte\n\n## Variables de entorno (solo nombres)\nbaseUrl, mockUrl, apiVersion, userEmail, userPass, adminEmail, adminPass, token, tokenUser, tokenAdmin, tokenFlujo, productoId, brandId, cartId, idAdmin, favoritoId, reporteS29\n\n## Advertencia de seguridad\nUn token es una llave: no lo pegues en chats, documentos ni capturas. Sin tokens ni contraseñas en lo que entregues.\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.practicesoftwaretesting.com"
+    },
+    {
+      "key": "mockUrl",
+      "value": "http://localhost:4500"
+    },
+    {
+      "key": "apiVersion",
+      "value": "5.0.0"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Flujos por API",
+      "item": [
+        {
+          "name": "User",
+          "item": [
+            {
+              "name": "POST users login – credenciales válidas – 200",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPass}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.environment.set('reporteS29', '');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                      "const d = pm.response.json();",
+                      "prueba(\"Trae access_token y expires_in\", () => { pm.expect(d.access_token).to.be.a(\"string\").and.not.empty; pm.expect(d.expires_in).to.be.a(\"number\"); });",
+                      "pm.environment.set(\"token\", d.access_token);",
+                      "pm.environment.set(\"tokenUser\", d.access_token);",
+                      "pm.environment.set(\"tokenExpira\", Date.now() + d.expires_in * 1000);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST users login – contraseña incorrecta – 401",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"contraseña-incorrecta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 401\", () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST users login – cuerpo vacío – 4xx",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "description": "Supuesto: el contrato no fija un solo código; se aceptan 400, 401 o 422. Anota el real como hallazgo."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Rechaza el cuerpo vacío (400, 401 o 422)\", () => pm.expect([400,401,422]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST users register – sin datos – 422",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "register"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "description": "El contrato documenta 400 pero el servidor responde 422 (visto en la sesión 22)."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 422\", () => pm.response.to.have.status(422));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET users me – con token – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenUser}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                      "prueba(\"Trae email\", () => pm.expect(pm.response.json().email).to.be.a(\"string\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET users me – sin token – 401",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 401\", () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Brand",
+          "item": [
+            {
+              "name": "GET brands – lista – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/brands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                      "const d = pm.response.json();",
+                      "prueba(\"Trae al menos una marca\", () => pm.expect(d).to.be.an(\"array\").that.is.not.empty);",
+                      "if (d.length) pm.environment.set(\"brandId\", d[0].id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET brands id – existe – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/brands/{{brandId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands",
+                    "{{brandId}}"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                      "prueba(\"Devuelve la marca pedida\", () => pm.expect(pm.response.json().id).to.eql(pm.environment.get(\"brandId\")));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET brands id – no existe – 404",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/brands/id-inexistente-000",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands",
+                    "id-inexistente-000"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 404\", () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET brands search – por texto – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/brands/search?q=Forge",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Forge"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Category",
+          "item": [
+            {
+              "name": "GET categories – lista – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/categories",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                      "const d = pm.response.json();",
+                      "if (Array.isArray(d) && d.length) pm.environment.set(\"categoryId\", d[0].id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET categories tree – árbol – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/categories/tree",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "tree"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET categories search – por texto – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/categories/search?q=Pliers",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "search"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Pliers"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Product",
+          "item": [
+            {
+              "name": "GET products – lista – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/products",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                      "const d = pm.response.json();",
+                      "prueba(\"Trae data con productos\", () => pm.expect(d.data).to.be.an(\"array\").that.is.not.empty);",
+                      "if (d.data.length) pm.environment.set(\"productoId\", d.data[0].id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET products sort – orden por nombre – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/products?sort=name,asc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products"
+                  ],
+                  "query": [
+                    {
+                      "key": "sort",
+                      "value": "name,asc"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                      "const d = pm.response.json().data;",
+                      "prueba(\"Viene ordenado por nombre\", () => { const n = d.map(p => p.name); pm.expect(n).to.eql([...n].sort((a,b) => a.localeCompare(b))); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET products id – existe – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/products/{{productoId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{productoId}}"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                      "prueba(\"Devuelve el producto pedido\", () => pm.expect(pm.response.json().id).to.eql(pm.environment.get(\"productoId\")));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET products id – no existe – 404",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/products/id-inexistente-000",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "id-inexistente-000"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 404\", () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Favorite",
+          "item": [
+            {
+              "name": "GET favorites – con token – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/favorites",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "favorites"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenUser}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET favorites – sin token – 401",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/favorites",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "favorites"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 401\", () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Cart",
+          "item": [
+            {
+              "name": "POST carts – crear carrito – 201",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/carts",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "carts"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 201\", () => pm.response.to.have.status(201));",
+                      "const d = pm.response.json();",
+                      "pm.environment.set(\"cartId\", d.id);",
+                      "prueba(\"Devuelve el id del carrito\", () => pm.expect(d.id).to.be.a(\"string\").and.not.empty);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET carts id – existe – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/carts/{{cartId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "carts",
+                    "{{cartId}}"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET carts id – no existe – 404",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/carts/id-inexistente-000",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "carts",
+                    "id-inexistente-000"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 404\", () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "description": "Una carpeta por API (según el contrato de Toolshop 5.0.0). Para cubrir los 88 requests del contrato, importa el archivo OpenAPI y copia aquí los que falten."
+    },
+    {
+      "name": "02 Roles",
+      "item": [
+        {
+          "name": "00 Logins por rol",
+          "item": [
+            {
+              "name": "POST users login – usuario común – 200",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPass}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                      "const d = pm.response.json();",
+                      "prueba(\"Trae access_token y expires_in\", () => { pm.expect(d.access_token).to.be.a(\"string\").and.not.empty; pm.expect(d.expires_in).to.be.a(\"number\"); });",
+                      "pm.environment.set(\"token\", d.access_token);",
+                      "pm.environment.set(\"tokenUser\", d.access_token);",
+                      "pm.environment.set(\"tokenExpira\", Date.now() + d.expires_in * 1000);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST users login – admin – 200",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPass}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                      "const d = pm.response.json();",
+                      "pm.environment.set(\"tokenAdmin\", d.access_token);",
+                      "const p = JSON.parse(atob(d.access_token.split(\".\")[1].replace(/-/g, \"+\").replace(/_/g, \"/\")));",
+                      "prueba(\"El token del admin trae rol admin\", () => pm.expect(p.role).to.eql(\"admin\"));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "description": "Matriz de acceso de la sesión 26: tres identidades (sin token, usuario común, admin) × cinco recursos."
+        },
+        {
+          "name": "01 sin token",
+          "item": [
+            {
+              "name": "GET brands – sin token – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/brands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands"
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET users me – sin token – 401",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 401\", () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET users – sin token – 401",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 401\", () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET reports total-sales-per-country – sin token – 401",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/reports/total-sales-per-country",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "reports",
+                    "total-sales-per-country"
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 401\", () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "DELETE brands id – sin token – 401",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/brands/id-inexistente-000",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands",
+                    "id-inexistente-000"
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 401\", () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "auth": {
+            "type": "noauth"
+          }
+        },
+        {
+          "name": "02 como usuario",
+          "item": [
+            {
+              "name": "GET brands – usuario común – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/brands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands"
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET users me – usuario común – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET users – usuario común – 403",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET reports total-sales-per-country – usuario común – 403",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/reports/total-sales-per-country",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "reports",
+                    "total-sales-per-country"
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "DELETE brands id – usuario común – 403",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/brands/id-inexistente-000",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands",
+                    "id-inexistente-000"
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 403\", () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "key": "token",
+                "value": "{{tokenUser}}",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "name": "03 como admin",
+          "item": [
+            {
+              "name": "GET brands – admin – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/brands",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands"
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET users me – admin – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET users – admin – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET reports total-sales-per-country – admin – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/reports/total-sales-per-country",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "reports",
+                    "total-sales-per-country"
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "DELETE brands id – admin – 404",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/brands/id-inexistente-000",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands",
+                    "id-inexistente-000"
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 404\", () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "key": "token",
+                "value": "{{tokenAdmin}}",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        {
+          "name": "04 accesos no autorizados",
+          "item": [
+            {
+              "name": "GET users me – admin (guarda idAdmin) – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAdmin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                      "pm.environment.set(\"idAdmin\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET users id – admin pide al admin – 200",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/users/{{idAdmin}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{idAdmin}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAdmin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET users id – usuario común pide datos del admin – 404",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/users/{{idAdmin}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{idAdmin}}"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenUser}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "description": "BOLA/IDOR. Visto en clase: 404 (oculta que existe). 403 también es aceptable; 200 sería un defecto grave."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 403 o 404\", () => pm.expect([403, 404]).to.include(pm.response.code));",
+                      "prueba(\"Nunca 200 con datos ajenos\", () => pm.expect(pm.response.code).to.not.eql(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET users id – sin token – 401",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/users/{{idAdmin}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "{{idAdmin}}"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 401\", () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET users me – token abc – 401",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer abc"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 401\", () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET users me – token alterado – 401",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{tokenUser}}x"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 401\", () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET users me – sin la palabra Bearer – 401",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "{{tokenUser}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 401\", () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET users me – esquema Basic – 401",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Basic {{tokenUser}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 401\", () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET users me – cabecera Authorisation mal escrita – 401",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorisation",
+                    "value": "Bearer {{tokenUser}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                      "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                      "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                      "prueba(\"Código esperado 401\", () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "description": "Resultado esperado según el contrato. Si una celda no coincide con lo observado, es un hallazgo. 401 = no sé quién eres; 403 = sé quién eres, pero no puedes."
+    },
+    {
+      "name": "03 Flujo encadenado",
+      "item": [
+        {
+          "name": "1 POST users login – flujo – 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPass}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.environment.set(\"tokenFlujo\", d.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2 GET products – guarda productoId – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "prueba(\"Hay productos\", () => pm.expect(d).to.be.an(\"array\").that.is.not.empty);",
+                  "pm.environment.set(\"productoFlujoId\", d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3 GET products id – usa productoFlujoId – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productoFlujoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productoFlujoId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "prueba(\"Es el mismo producto\", () => pm.expect(pm.response.json().id).to.eql(pm.environment.get(\"productoFlujoId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4 POST favorites – crea favorito – 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/favorites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{productoFlujoId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFlujo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Supuesto: el cuerpo lleva product_id. El contrato documenta 200. Antes de crear, el pre-request borra un favorito previo del mismo producto (evita el 409)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Limpieza: si el producto ya era favorito, bórralo para que el POST no dé 409",
+                  "const base = pm.environment.get('baseUrl'), pid = pm.environment.get('productoFlujoId');",
+                  "const h = { Authorization: 'Bearer ' + pm.environment.get('tokenFlujo'), Accept: 'application/json' };",
+                  "pm.sendRequest({ url: base + '/favorites', method: 'GET', header: h }, (err, res) => {",
+                  "  if (err || res.code !== 200) return;",
+                  "  const lista = res.json();",
+                  "  (Array.isArray(lista) ? lista : [])",
+                  "    .filter(f => f.product_id === pid || (f.product && f.product.id === pid))",
+                  "    .forEach(f => pm.sendRequest({ url: base + '/favorites/' + f.id, method: 'DELETE', header: h }, () => {}));",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200 o 201\", () => pm.expect([200, 201]).to.include(pm.response.code));",
+                  "const f = pm.response.json();",
+                  "if (f && f.id) { pm.environment.set(\"favoritoId\", f.id); } else { pm.environment.unset(\"favoritoId\"); }",
+                  "prueba(\"Devuelve el id del favorito\", () => pm.expect(f.id).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5 GET favorites id – existe – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites/{{favoritoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites",
+                "{{favoritoId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFlujo}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6 DELETE favorites id – borra lo que creó – 204",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites/{{favoritoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites",
+                "{{favoritoId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFlujo}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 204\", () => pm.response.to.have.status(204));",
+                  "prueba(\"Había un favorito creado que borrar\", () => pm.expect(pm.environment.get(\"favoritoId\")).to.be.a(\"string\").and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7 GET favorites id – ya borrado – 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites/{{favoritoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites",
+                "{{favoritoId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFlujo}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8 GET users refresh – token nuevo – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "refresh"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFlujo}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "prueba(\"El token es otro\", () => pm.expect(d.access_token).to.not.eql(pm.environment.get(\"tokenFlujo\")));",
+                  "pm.environment.set(\"tokenFlujoViejo\", pm.environment.get(\"tokenFlujo\"));",
+                  "pm.environment.set(\"tokenFlujo\", d.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9 GET users me – token nuevo – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFlujo}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 GET users me – token anterior – 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFlujoViejo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Tras renovar, el token anterior deja de servir (rotación, visto en la sesión 27)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 GET users logout – cierra sesión – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "logout"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFlujo}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 GET users me – tras logout – 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenFlujo}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Corre completo con Run collection, sin intervención manual: cada petición guarda un dato (token, id) que usa la siguiente. Usa su propio token (tokenFlujo) y borra solo lo que creó."
+    },
+    {
+      "name": "04 Esquema",
+      "item": [
+        {
+          "name": "POST users login – renueva token – 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPass}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "prueba(\"Trae access_token y expires_in\", () => { pm.expect(d.access_token).to.be.a(\"string\").and.not.empty; pm.expect(d.expires_in).to.be.a(\"number\"); });",
+                  "pm.environment.set(\"token\", d.access_token);",
+                  "pm.environment.set(\"tokenUser\", d.access_token);",
+                  "pm.environment.set(\"tokenExpira\", Date.now() + d.expires_in * 1000);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET brands – guarda brandId – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/brands",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "brands"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json(); if (d.length) pm.environment.set(\"brandId\", d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET products – guarda productoId – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data; if (d.length) pm.environment.set(\"productoId\", d[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST carts – guarda cartId – 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/carts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "carts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"cartId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET brands – esquema lista – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/brands",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "brands"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Respuesta correcta (mock)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/brands",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "brands"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"1\",\n    \"name\": \"ForgeFlex Tools\",\n    \"slug\": \"forgeflex-tools\"\n  }\n]"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"name\": {\"type\": \"string\"}, \"slug\": {\"type\": \"string\"}}, \"required\": [\"id\", \"name\", \"slug\"]}};",
+                  "prueba(\"Cumple el esquema\", () => pm.response.to.have.jsonSchema(esquema));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET brands id – esquema marca – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/brands/{{brandId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "brands",
+                "{{brandId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Respuesta correcta (mock)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/brands/1",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "brands",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"1\",\n  \"name\": \"ForgeFlex Tools\",\n  \"slug\": \"forgeflex-tools\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"name\": {\"type\": \"string\"}, \"slug\": {\"type\": \"string\"}}, \"required\": [\"id\", \"name\", \"slug\"]};",
+                  "prueba(\"Cumple el esquema\", () => pm.response.to.have.jsonSchema(esquema));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET categories – esquema lista – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Respuesta correcta (mock)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/categories",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "categories"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"1\",\n    \"name\": \"Pliers\",\n    \"slug\": \"pliers\"\n  }\n]"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"name\": {\"type\": \"string\"}, \"slug\": {\"type\": \"string\"}}, \"required\": [\"id\", \"name\", \"slug\"]}};",
+                  "prueba(\"Cumple el esquema\", () => pm.response.to.have.jsonSchema(esquema));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET categories tree – esquema árbol – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/tree",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "tree"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Respuesta correcta (mock)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/categories/tree",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "tree"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"1\",\n    \"name\": \"Hand Tools\",\n    \"slug\": \"hand-tools\",\n    \"sub_categories\": []\n  }\n]"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"name\": {\"type\": \"string\"}, \"slug\": {\"type\": \"string\"}, \"sub_categories\": {\"type\": \"array\"}}, \"required\": [\"id\", \"name\", \"slug\"]}};",
+                  "prueba(\"Cumple el esquema\", () => pm.response.to.have.jsonSchema(esquema));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET products – esquema paginado – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Respuesta correcta (mock)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/products",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "products"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"current_page\": 1,\n  \"data\": [\n    {\n      \"id\": \"1\",\n      \"name\": \"Pliers\",\n      \"price\": 14.99,\n      \"in_stock\": true,\n      \"category\": {\n        \"name\": \"Pliers\",\n        \"slug\": \"pliers\"\n      },\n      \"brand\": {\n        \"name\": \"ForgeFlex Tools\"\n      }\n    }\n  ],\n  \"from\": 1,\n  \"last_page\": 6,\n  \"per_page\": 9,\n  \"to\": 9,\n  \"total\": 50\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"object\", \"properties\": {\"current_page\": {\"type\": \"number\"}, \"data\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"name\": {\"type\": \"string\"}, \"price\": {\"type\": \"number\"}, \"in_stock\": {\"type\": \"boolean\"}, \"category\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}, \"slug\": {\"type\": \"string\"}}, \"required\": [\"name\", \"slug\"]}, \"brand\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}}, \"required\": [\"name\"]}}, \"required\": [\"id\", \"name\", \"price\", \"in_stock\", \"category\", \"brand\"]}}, \"from\": {\"type\": \"number\"}, \"last_page\": {\"type\": \"number\"}, \"per_page\": {\"type\": \"number\"}, \"to\": {\"type\": \"number\"}, \"total\": {\"type\": \"number\"}}, \"required\": [\"current_page\", \"data\", \"per_page\", \"total\"]};",
+                  "prueba(\"Cumple el esquema\", () => pm.response.to.have.jsonSchema(esquema));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET products id – esquema producto – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productoId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Respuesta correcta (mock)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/products/1",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"1\",\n  \"name\": \"Pliers\",\n  \"price\": 14.99,\n  \"in_stock\": true,\n  \"category\": {\n    \"name\": \"Pliers\",\n    \"slug\": \"pliers\"\n  },\n  \"brand\": {\n    \"name\": \"ForgeFlex Tools\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"name\": {\"type\": \"string\"}, \"price\": {\"type\": \"number\"}, \"in_stock\": {\"type\": \"boolean\"}, \"category\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}, \"slug\": {\"type\": \"string\"}}, \"required\": [\"name\", \"slug\"]}, \"brand\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}}, \"required\": [\"name\"]}}, \"required\": [\"id\", \"name\", \"price\", \"in_stock\", \"category\", \"brand\"]};",
+                  "prueba(\"Cumple el esquema\", () => pm.response.to.have.jsonSchema(esquema));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET users me – esquema usuario – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Respuesta correcta (mock)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/users/me",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"1\",\n  \"email\": \"ana@example.com\",\n  \"first_name\": \"Ana\",\n  \"last_name\": \"Prueba\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"email\": {\"type\": \"string\"}, \"first_name\": {\"type\": \"string\"}, \"last_name\": {\"type\": \"string\"}}, \"required\": [\"id\", \"email\"]};",
+                  "prueba(\"Cumple el esquema\", () => pm.response.to.have.jsonSchema(esquema));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET favorites – esquema lista – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/favorites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "favorites"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Respuesta correcta (mock)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/favorites",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "favorites"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"1\"\n  }\n]"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}}, \"required\": [\"id\"]}};",
+                  "prueba(\"Cumple el esquema\", () => pm.response.to.have.jsonSchema(esquema));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET carts id – esquema carrito – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/carts/{{cartId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "carts",
+                "{{cartId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Respuesta correcta (mock)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/carts/1",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "carts",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"1\",\n  \"cart_items\": []\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"cart_items\": {\"type\": \"array\"}}, \"required\": [\"id\", \"cart_items\"]};",
+                  "prueba(\"Cumple el esquema\", () => pm.response.to.have.jsonSchema(esquema));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST users login – esquema token – 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPass}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Respuesta correcta (mock)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/users/login",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "login"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"access_token\": \"abc.def.ghi\",\n  \"token_type\": \"bearer\",\n  \"expires_in\": 300\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"object\", \"properties\": {\"access_token\": {\"type\": \"string\"}, \"token_type\": {\"type\": \"string\"}, \"expires_in\": {\"type\": \"number\"}}, \"required\": [\"access_token\", \"token_type\", \"expires_in\"]};",
+                  "prueba(\"Cumple el esquema\", () => pm.response.to.have.jsonSchema(esquema));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "10 endpoints con validación de esquema (jsonSchema). Los esquemas salen del contrato; ajusta los campos obligatorios si tu profesor pide otros."
+    },
+    {
+      "name": "05 Mocks",
+      "item": [
+        {
+          "name": "GET brands – mock lista correcto – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mockUrl}}/brands",
+              "host": [
+                "{{mockUrl}}"
+              ],
+              "path": [
+                "brands"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Mock correcto: el esquema debe pasar."
+          },
+          "response": [
+            {
+              "name": "Mock correcto",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/brands",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "brands"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"1\",\n    \"name\": \"ForgeFlex Tools\",\n    \"slug\": \"forgeflex-tools\"\n  }\n]"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"name\": {\"type\": \"string\"}, \"slug\": {\"type\": \"string\"}}, \"required\": [\"id\", \"name\", \"slug\"]}};",
+                  "prueba(\"Cumple el esquema\", () => pm.response.to.have.jsonSchema(esquema));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET brands id – mock marca con defecto – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mockUrl}}/brands/1",
+              "host": [
+                "{{mockUrl}}"
+              ],
+              "path": [
+                "brands",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Mock con defecto intencional: el esquema debe detectarlo."
+          },
+          "response": [
+            {
+              "name": "Mock con defecto",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/brands/1",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "brands",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"1\",\n  \"name\": \"ForgeFlex Tools\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"name\": {\"type\": \"string\"}, \"slug\": {\"type\": \"string\"}}, \"required\": [\"id\", \"name\", \"slug\"]};",
+                  "prueba(\"El esquema detecta el defecto del mock\", () => pm.expect(() => pm.response.to.have.jsonSchema(esquema)).to.throw());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET categories – mock lista correcto – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mockUrl}}/categories",
+              "host": [
+                "{{mockUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Mock correcto: el esquema debe pasar."
+          },
+          "response": [
+            {
+              "name": "Mock correcto",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/categories",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "categories"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"1\",\n    \"name\": \"Pliers\",\n    \"slug\": \"pliers\"\n  }\n]"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"name\": {\"type\": \"string\"}, \"slug\": {\"type\": \"string\"}}, \"required\": [\"id\", \"name\", \"slug\"]}};",
+                  "prueba(\"Cumple el esquema\", () => pm.response.to.have.jsonSchema(esquema));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET categories tree – mock árbol correcto – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mockUrl}}/categories/tree",
+              "host": [
+                "{{mockUrl}}"
+              ],
+              "path": [
+                "categories",
+                "tree"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Mock correcto: el esquema debe pasar."
+          },
+          "response": [
+            {
+              "name": "Mock correcto",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/categories/tree",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "categories",
+                    "tree"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"1\",\n    \"name\": \"Hand Tools\",\n    \"slug\": \"hand-tools\",\n    \"sub_categories\": []\n  }\n]"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"name\": {\"type\": \"string\"}, \"slug\": {\"type\": \"string\"}, \"sub_categories\": {\"type\": \"array\"}}, \"required\": [\"id\", \"name\", \"slug\"]}};",
+                  "prueba(\"Cumple el esquema\", () => pm.response.to.have.jsonSchema(esquema));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET products – mock paginado correcto – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mockUrl}}/products",
+              "host": [
+                "{{mockUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Mock correcto: el esquema debe pasar."
+          },
+          "response": [
+            {
+              "name": "Mock correcto",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/products",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "products"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"current_page\": 1,\n  \"data\": [\n    {\n      \"id\": \"1\",\n      \"name\": \"Pliers\",\n      \"price\": 14.99,\n      \"in_stock\": true,\n      \"category\": {\n        \"name\": \"Pliers\",\n        \"slug\": \"pliers\"\n      },\n      \"brand\": {\n        \"name\": \"ForgeFlex Tools\"\n      }\n    }\n  ],\n  \"from\": 1,\n  \"last_page\": 6,\n  \"per_page\": 9,\n  \"to\": 9,\n  \"total\": 50\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"object\", \"properties\": {\"current_page\": {\"type\": \"number\"}, \"data\": {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"name\": {\"type\": \"string\"}, \"price\": {\"type\": \"number\"}, \"in_stock\": {\"type\": \"boolean\"}, \"category\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}, \"slug\": {\"type\": \"string\"}}, \"required\": [\"name\", \"slug\"]}, \"brand\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}}, \"required\": [\"name\"]}}, \"required\": [\"id\", \"name\", \"price\", \"in_stock\", \"category\", \"brand\"]}}, \"from\": {\"type\": \"number\"}, \"last_page\": {\"type\": \"number\"}, \"per_page\": {\"type\": \"number\"}, \"to\": {\"type\": \"number\"}, \"total\": {\"type\": \"number\"}}, \"required\": [\"current_page\", \"data\", \"per_page\", \"total\"]};",
+                  "prueba(\"Cumple el esquema\", () => pm.response.to.have.jsonSchema(esquema));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET products id – mock producto con defecto – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mockUrl}}/products/1",
+              "host": [
+                "{{mockUrl}}"
+              ],
+              "path": [
+                "products",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Mock con defecto intencional: el esquema debe detectarlo."
+          },
+          "response": [
+            {
+              "name": "Mock con defecto",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/products/1",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"1\",\n  \"name\": \"Pliers\",\n  \"price\": \"14.99\",\n  \"in_stock\": true,\n  \"category\": {\n    \"name\": \"Pliers\",\n    \"slug\": \"pliers\"\n  },\n  \"brand\": {\n    \"name\": \"ForgeFlex Tools\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"name\": {\"type\": \"string\"}, \"price\": {\"type\": \"number\"}, \"in_stock\": {\"type\": \"boolean\"}, \"category\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}, \"slug\": {\"type\": \"string\"}}, \"required\": [\"name\", \"slug\"]}, \"brand\": {\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}}, \"required\": [\"name\"]}}, \"required\": [\"id\", \"name\", \"price\", \"in_stock\", \"category\", \"brand\"]};",
+                  "prueba(\"El esquema detecta el defecto del mock\", () => pm.expect(() => pm.response.to.have.jsonSchema(esquema)).to.throw());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET users me – mock usuario con defecto – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mockUrl}}/users/me",
+              "host": [
+                "{{mockUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Mock con defecto intencional: el esquema debe detectarlo."
+          },
+          "response": [
+            {
+              "name": "Mock con defecto",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/users/me",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"1\",\n  \"first_name\": \"Ana\",\n  \"last_name\": \"Prueba\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"email\": {\"type\": \"string\"}, \"first_name\": {\"type\": \"string\"}, \"last_name\": {\"type\": \"string\"}}, \"required\": [\"id\", \"email\"]};",
+                  "prueba(\"El esquema detecta el defecto del mock\", () => pm.expect(() => pm.response.to.have.jsonSchema(esquema)).to.throw());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET favorites – mock lista correcto – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mockUrl}}/favorites",
+              "host": [
+                "{{mockUrl}}"
+              ],
+              "path": [
+                "favorites"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Mock correcto: el esquema debe pasar."
+          },
+          "response": [
+            {
+              "name": "Mock correcto",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/favorites",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "favorites"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "[\n  {\n    \"id\": \"1\"\n  }\n]"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"array\", \"items\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}}, \"required\": [\"id\"]}};",
+                  "prueba(\"Cumple el esquema\", () => pm.response.to.have.jsonSchema(esquema));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET carts id – mock carrito correcto – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mockUrl}}/carts/1",
+              "host": [
+                "{{mockUrl}}"
+              ],
+              "path": [
+                "carts",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Mock correcto: el esquema debe pasar."
+          },
+          "response": [
+            {
+              "name": "Mock correcto",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/carts/1",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "carts",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"1\",\n  \"cart_items\": []\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"cart_items\": {\"type\": \"array\"}}, \"required\": [\"id\", \"cart_items\"]};",
+                  "prueba(\"Cumple el esquema\", () => pm.response.to.have.jsonSchema(esquema));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST users login – mock token con defecto – 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{mockUrl}}/users/login",
+              "host": [
+                "{{mockUrl}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Mock con defecto intencional: el esquema debe detectarlo."
+          },
+          "response": [
+            {
+              "name": "Mock con defecto",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{mockUrl}}/users/login",
+                  "host": [
+                    "{{mockUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "login"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"access_token\": \"abc.def.ghi\",\n  \"token_type\": \"bearer\",\n  \"expires_in\": \"300\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const esquema = {\"type\": \"object\", \"properties\": {\"access_token\": {\"type\": \"string\"}, \"token_type\": {\"type\": \"string\"}, \"expires_in\": {\"type\": \"number\"}}, \"required\": [\"access_token\", \"token_type\", \"expires_in\"]};",
+                  "prueba(\"El esquema detecta el defecto del mock\", () => pm.expect(() => pm.response.to.have.jsonSchema(esquema)).to.throw());"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "10 mocks (un ejemplo guardado por endpoint, más los bloques del mock local). 4 llevan un defecto a propósito (price como texto, falta slug, falta email, expires_in como texto). Crea el mock local en MOCKS (sesión 28), pega los bloques del archivo 'Mocks para pegar en Postman.js', pulsa Start y deja mockUrl en http://localhost:4500. Un mock no prueba la API real: prueba nuestras pruebas."
+    },
+    {
+      "name": "06 Reporte",
+      "item": [
+        {
+          "name": "GET brands – mostrar el reporte – 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/brands",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "brands"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Envíala al final del Runner y abre la pestaña Visualization: ahí sale una línea PASÓ/FALLÓ por prueba. Cópiala en api/reportes/reporte-S29.md."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Ayuda S29: prueba() es pm.test, pero anota PASÓ o FALLÓ en reporteS29",
+                  "const registrar = (estado, texto) => pm.environment.set('reporteS29', (pm.environment.get('reporteS29') || '') + estado + ': ' + pm.info.requestName + ' | ' + texto + '\\n');",
+                  "const prueba = (nombre, fn) => pm.test(nombre, () => { try { fn(); registrar('PASÓ', nombre); } catch (e) { registrar('FALLÓ', nombre + ' → ' + e.message); throw e; } });",
+                  "prueba(\"Código esperado 200\", () => pm.response.to.have.status(200));",
+                  "const reporte = pm.environment.get('reporteS29') || 'El reporte está vacío: ejecuta primero el Runner.';",
+                  "const plantilla = '<pre style=\"font-family:monospace;white-space:pre-wrap\">{{reporte}}</pre>';",
+                  "pm.visualizer.set(plantilla, { reporte });"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Reporte de ejecución de la clase de la sesión 29 (reporteS29)."
+    }
+  ]
+}
